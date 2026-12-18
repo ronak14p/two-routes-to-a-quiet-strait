@@ -1,0 +1,944 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,tikz}
+\definecolor{ink}{HTML}{18344A}
+\definecolor{teal}{HTML}{006D70}
+\definecolor{rust}{HTML}{B84B2F}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Two Routes to a Quiet Strait},pdfauthor={Ronak Patel}]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\NE}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\G}{\mathcal G}
+\newcommand{\B}{\mathcal B}
+\newcommand{\cl}{\operatorname{clip}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\byres}[1]{\smallskip\noindent\textit{Proof of #1.}\ }
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parskip}{2.5pt}
+\raggedbottom
+\title{\color{ink}\bfseries Two Routes to a Quiet Strait\\[4pt]
+\large Fab Reshoring, Advanced Packaging and the Silicon Shield}
+\author{Ronak Patel \\ Avon Labs}
+\date{December 18, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A second wafer line can leave a country's exposure unchanged if there is
+nowhere else to package its dies. What happens when both stages move?
+I study matched manufacturing capacity, an ally whose readiness responds to
+remaining dependence, and a challenger whose return falls with both backup
+output and readiness. In a specified quadratic regime, the challenge is active
+only between two capacity thresholds. Paying two suppliers for matched output
+creates an interval of equilibria. A change in the share paid for independent
+qualification can eliminate the dangerous equilibria while preserving each
+supplier's payoff at every matched profile. I derive the least budget for a
+robust output guarantee and solve a separate loss minimization problem.
+At a critical weight the entire contested interval can be optimal. Above it,
+only its endpoints survive at the central target. This distinction determines
+exactly when a contract can tolerate equilibrium multiplicity without losing
+the planner's value. All results have real-number proofs in Lean and an
+exact rational case study.
+\end{abstract}
+
+\section{Introduction}
+Consider a sponsor that wants an alternative to a geographically concentrated
+manufacturing route. A qualified wafer start and an advanced package are
+different deliverables. For instance, TSMC describes CoWoS integration of
+logic chiplets and high-bandwidth memory on an interposer \cite{tsmc}.
+A sponsor can pay for another stage of fabrication while its ability to
+deliver complete packages barely changes. In the model below a qualified
+package slot includes the required memory and integration capacity. The
+unit of account is a finished package equivalent.
+
+The central question is whether a manufacturing backup can make coercion
+more attractive even when its direct effect is to reduce the stakes available
+to a challenger. I separate the direct effect from the ally's incentive to
+maintain readiness. With little backup, the ally has much to protect. With
+ample backup, little leverage remains. Between these cases, building a
+second route can erode the first source of restraint before establishing
+the second. A strict interior maximum requires assumptions about how
+readiness affects returns. I specify them explicitly and give the threshold
+for the hump to stay entirely below the participation margin.
+
+The contract problem gives this observation a second implication. A sponsor
+can face a safe, supplier-preferred outcome and still fail to guarantee
+deterrence. The worst equilibrium can lie strictly between two quiet
+equilibria. Theorems 43--46 separate the cost of guaranteeing a minimum
+output from the question of selecting a favorable equilibrium. Theorems
+67--69 ask which contracts attain a loss bound against \emph{every}
+equilibrium, including when the optimal set is disconnected.
+
+\paragraph{Related work.}
+Van Huyck, Battalio and Beil \cite{vh} study strategic uncertainty in
+coordination games. Here a continuous minimum technology has separate
+qualification and matching credits, and the relevant ranking of equilibria
+depends on the crisis that follows production. Zagare and Kilgour
+\cite{zk} analyze extended deterrence and credibility. I take a narrower
+approach, with a publicly chosen readiness level and a continuous challenge.
+Harris \cite{harris} investigates the silicon shield using historical
+evidence and an experimental game. My comparative statics concern a stylized
+manufacturing margin. They make no inference about conflict probabilities
+in any particular strait. The contribution is the joint solution for the
+manufacturing game, the response of the ally, and implementation when
+equilibrium selection is unrestricted.
+
+\section{Timing, objects and conventions}
+A sponsor sets three credits. A fab and a packaging facility choose
+nonnegative capacities simultaneously. Transfers are fixed by these choices
+and the firms have no further payoffs. The ally then chooses readiness
+against the remaining exposure. Finally a challenger observes that choice
+and selects nonnegative pressure. All information is public. The sponsor
+evaluates all pure Nash outcomes of the manufacturing stage followed by
+optimal crisis actions. A guarantee quantifies over all such outcomes.
+There is no distribution over equilibria.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.21\linewidth}p{.72\linewidth}@{}}
+\toprule
+Symbol & Meaning\\ \midrule
+$f,p,x$ & Fab slots, package slots and matched output $x=X(f,p)=\min(f,p)$\\
+$q$ & Reference demand for the manufacturing route\\
+$e,y$ & Allied readiness and challenge intensity\\
+$v,a$ & Gross challenge incentive and marginal denial from backup\\
+$m,r$ & Center and half-width of the active region\\
+$L,U$ & $m-r,m+r$, respectively\\
+$d,s,u,b$ & Base credit, total fab and package rates, $b=\min(s,u)$\\
+$T,k$ & Sponsor's output target and weight on pressure\\
+$B,c$ & Transfer budget and loss ceiling, in separate problems\\
+\bottomrule
+\end{tabular}
+\end{center}
+Parameters and actions are real. Write $\pos{z}=\max(0,z)$,
+$I=[L,U]$ and $\cl_{d,b}(z)=\max(d,\min(b,z))$.
+Interval membership always includes both ends. A \emph{regular} environment
+has $0<r<m$ and $m+r<q$. Results below state their local hypotheses,
+including some that allow algebraic extensions beyond the economic domain.
+We use $u$ for the second firm's rate and $T$ for the target even where a
+local Lean binder uses $t$. Throughout, quiet means $y=0$.
+
+\section{The manufacturing constraint}
+A matched unit takes one slot from each stage. Use units in which total
+resource cost is $C(f,p)=f^2+p^2$. We begin with consequences that do not
+depend on the credits.
+
+\begin{lem}[Mismatch]\label{first}
+$2X(f,p)=f+p-|f-p|$.
+\end{lem}
+\begin{prop}[A fab expansion]
+If $f<z$, then $X(f,p)<X(z,p)$ exactly when $f<p$.
+\end{prop}
+\begin{cor}[Joint move]
+If $x<z$, then $X(z,x)=X(x,x)$, $X(x,z)=X(x,x)$ and
+$X(x,x)<X(z,z)$.
+\end{cor}
+\byres{1--3}For $f\le p$ the absolute value is $p-f$ and the right
+side in 1 is $2f$. Interchanging the inequalities yields $2p$. In 2
+both entries of the new minimum exceed $f$ when $p>f$, whereas $p$
+continues to bind when $p\le f$. In 3 each unilateral expansion leaves
+the other entry at $x$, while both entries become $z$ after the joint
+move. \qed
+
+\begin{lem}[Resource floor]
+If $0\le x\le X(f,p)$ then $2x^2\le C(f,p)$.
+\end{lem}
+\begin{prop}[Sharpness]
+Under the hypotheses of 4, $C(f,p)=2x^2$ iff $f=x$ and $p=x$.
+\end{prop}
+\begin{cor}[Procurement]
+For $x\ge0$, there exist $f,p$ with $x\le X(f,p)$ and $C(f,p)\le B$
+iff $2x^2\le B$.
+\end{cor}
+\byres{4--6}Both capacities dominate $x$. For either capacity $w$,
+the excess square is $(w-x)^2+2x(w-x)$, a sum of nonnegative terms.
+Equality forces both squared deviations to vanish. The matched choice
+$(x,x)$ attains the bound. \qed
+
+\begin{lem}[Common limits]
+If $f,p\in[d,q]$, then $X(f,p)\in[d,q]$.
+\end{lem}
+\begin{prop}[Rebalancing]
+$C(f,p)-C((f+p)/2,(f+p)/2)=(f-p)^2/2$.
+\end{prop}
+\byres{7--8}Both entries exceed or equal the common lower bound and
+the minimum is at most $f$. Expanding the two equal squares gives 8. \qed
+
+\section{Readiness and challenge}
+For a marginal incentive $h$ let $R(h,z)=2hz-z^2$. Write $D(h,z)$ if
+$z\ge0$ and $R(h,w)\le R(h,z)$ for every $w\ge0$. Allied readiness
+maximizes $R(q-x,e)$. This represents a standing mandate to maintain
+readiness in proportion to unbacked output. The ally has no payoff term
+in realized pressure. The challenger maximizes $R(g(x,e),y)$ with
+\[
+ g(x,e)=v-ax-e^2.
+\]
+The quadratic readiness effect makes the loss of readiness especially
+consequential at high exposure. Both the mandate and this curvature are
+assumptions. Define $\mathcal C(x,e,y)$ by
+$D(q-x,e)\land D(g(x,e),y)$, suppressing $q,v,a$.
+
+\begin{lem}[Deviation bound]
+For $z\ge0$,
+$(z-\pos h)^2\le R(h,\pos h)-R(h,z)$.
+\end{lem}
+\begin{thm}[Unique action]
+$D(h,z)$ iff $z=\pos h$.
+\end{thm}
+\begin{cor}[Crisis solution]
+If $x\le q$, $\mathcal C(x,e,y)$ holds exactly for
+$e=q-x$ and $y=\pos{v-ax-(q-x)^2}$.
+\end{cor}
+\byres{9--11}Complete the square when $h\ge0$. For $h\le0$ the
+payoff difference is $z^2-2hz\ge z^2$. The candidate is feasible
+and dominates all actions. An optimum compared with the candidate
+has squared distance at most zero. Apply this argument in order,
+using $q-x\ge0$. \qed
+
+\begin{lem}[Primitive form]
+$g(x,q-x)=v-q^2+(q-a/2)^2-(x-(q-a/2))^2$.
+\end{lem}
+To study an interior region use
+\[
+ v=q^2-m^2+r^2,\qquad a=2(q-m),\qquad
+ G(x)=r^2-(x-m)^2,\qquad Y(x)=\pos{G(x)}.
+\]
+\begin{prop}[Primitive signs]
+In a regular environment $a>0$ and $0<v<q^2$.
+\end{prop}
+\begin{lem}[Reduction]
+With these primitives $g(x,q-x)=G(x)$.
+\end{lem}
+\begin{thm}[Continuation]
+With these primitives and $x\le q$, $\mathcal C(x,e,y)$ iff
+$e=q-x$ and $y=Y(x)$.
+\end{thm}
+\byres{12--15}Expand the last square in 12 and collect powers of $x$.
+Regularity implies $q>m>r>0$, so $q^2-m^2>0$ and $r^2-m^2<0$.
+Substitution into 12 cancels the constant terms except $r^2$ and sets
+the center to $m$. Apply 11. \qed
+
+\begin{prop}[Direct denial]
+For $a>0$ and $x<z$, $g(z,e)<g(x,e)$.
+\end{prop}
+\begin{prop}[Endogenous readiness]
+$g(z,q-z)-g(x,q-x)=(z-x)(2q-a-x-z)$.
+\end{prop}
+\begin{thm}[Global quiet in primitive coordinates]
+If $q-a/2\le q$, then $g(x,q-x)\le0$ for every real $x\le q$ iff
+$v-q^2+(q-a/2)^2\le0$.
+\end{thm}
+\byres{16--18}At fixed $e$ the change is $-a(z-x)$. The difference
+of the readiness squares adds $(z-x)(2q-x-z)$. For 18 use 12 and
+test the admissible center for necessity. The subtracted square is
+nonnegative everywhere. The domain in 18 includes negative $x$, which
+matters if the center lies below zero. \qed
+
+\subsection{The two quiet regions}
+\begin{thm}[Quiet set]
+For $r\ge0$, $Y(x)=0$ iff $x\le L$ or $U\le x$.
+\end{thm}
+\begin{cor}[Participation]
+For $r\ge0$, $Y(x)>0$ iff $L<x<U$.
+\end{cor}
+\begin{lem}[Interior formula]
+For $x\in I$, $Y(x)=(x-L)(U-x)$.
+\end{lem}
+\byres{19--21}Factor $G(x)$ as in 21. For ordered roots the product
+is strictly positive precisely between them. Outside, at least one
+factor is nonpositive and the other nonnegative. The positive part
+keeps the product on the closed interval. \qed
+
+\begin{lem}[Peak bound]
+$Y(x)\le r^2$.
+\end{lem}
+\begin{prop}[Peak location]
+For $r>0$, $Y(x)=r^2$ iff $x=m$.
+\end{prop}
+\begin{prop}[Erosion]
+If $L\le x<z\le m$ then $Y(x)<Y(z)$.
+\end{prop}
+\begin{prop}[Restoration]
+If $m\le x<z\le U$ then $Y(z)<Y(x)$.
+\end{prop}
+\begin{lem}[Reflection]
+$Y(2m-x)=Y(x)$.
+\end{lem}
+\byres{22--26}Subtract a square from $r^2\ge0$. When the peak is
+positive only a zero square attains it. In 24 and 25 the change on
+the interval factors as $(z-x)(2m-x-z)$, positive on the first
+range and negative on the second. Reflection negates the centered
+displacement. \qed
+
+\begin{thm}[Quiet manufacturing profiles]
+For $r\ge0$, $Y(X(f,p))=0$ iff
+\[
+ (f\le L\ \lor\ p\le L)\quad\lor\quad(f\ge U\ \land\ p\ge U).
+\]
+\end{thm}
+\begin{cor}[Joint reversal]
+Under regularity the profiles $(m,L),(L,m),(m,m),(U,U)$ induce
+pressure $0,0,r^2,0$, respectively.
+\end{cor}
+\byres{27--28}A minimum is small when either entry is small and
+large when both are large. Apply 19, then 23 at the matched center. \qed
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.8cm,y=.34cm,font=\small]
+\fill[teal!10] (0,0) rectangle (2,10);
+\fill[rust!8] (2,0) rectangle (8,10);
+\fill[teal!10] (8,0) rectangle (10,10);
+\draw[->] (0,0)--(10.7,0) node[right] {$x$};
+\draw[->] (0,0)--(0,11) node[above] {$Y(x)$};
+\draw[teal,very thick] (0,0)--(2,0) (8,0)--(10,0);
+\draw[rust,very thick] (2,0) .. controls (4,12) and (6,12) .. (8,0);
+\draw[dashed,ink] (5,0)--(5,9)--(0,9);
+\foreach \x/\txt in {2/L,5/m,8/U,10/q} \node[below] at (\x,0) {$\txt$};
+\node[left] at (0,9) {$r^2$};
+\node[teal] at (1,5) {quiet};
+\node[teal] at (9,5) {quiet};
+\node[rust,fill=white] at (5,4) {active};
+\end{tikzpicture}
+\caption{Pressure for the regular example in Section~\ref{sec:case}.
+The two zeroes at $L,U$ belong to the quiet set.}
+\end{figure}
+\section{Qualification credits and supplier coordination}
+The fab receives $2d$ per qualified slot and $2(s-d)$ per match.
+Its profit against $p$ is
+\[
+ \pi_s(f,p)=2df+2(s-d)X(f,p)-f^2.
+\]
+The packaging facility earns $\pi_u(p,f)$. Let $\NE(d,s,u)$ denote
+the set of nonnegative pairs with no profitable unilateral deviation
+to a nonnegative capacity. Where the base changes we write $\pi_s^d$.
+Define $P_s(p)=\cl_{d,s}(p)$.
+
+\begin{lem}[Supplier regret]
+For $d\le s$ and any $p,w$,
+\[
+ (w-P_s(p))^2\le \pi_s(P_s(p),p)-\pi_s(w,p).
+\]
+\end{lem}
+\begin{proof}
+For $p\le d$, the candidate is $d$. Subtract the squared deviation
+from the profit difference to leave $2(s-d)(p-X(w,p))\ge0$.
+For $p\ge s$ the candidate is $s$ and the remainder is
+$2(s-d)(w-X(w,p))\ge0$. For $d\le p\le s$, the candidate is $p$.
+The remainder becomes
+\[
+ 2(p-d)(w-X(w,p))+2(s-p)(p-X(w,p)),
+\]
+again nonnegative.
+\end{proof}
+\begin{prop}[Best response]
+For $0\le d\le s$, $f$ is a feasible best response iff $f=P_s(p)$.
+\end{prop}
+\begin{proof}
+The candidate is at least $d$. Apply 29 in both directions as in 10.
+\end{proof}
+
+In results 31--33 and 36 assume $0\le d$, $d\le s$, $d\le u$.
+Recall $b=\min(s,u)$.
+\begin{thm}[Entire equilibrium set]
+$(f,p)\in\NE(d,s,u)$ iff $f=p$ and $f\in[d,b]$.
+\end{thm}
+\begin{proof}
+Both best responses are at least $d$, so at a fixed point
+$f=\min(s,p)$ and $p=\min(u,f)$. Each is at most the other.
+Equality then forces their common value below both rate ceilings.
+Conversely any such common value at least $d$ is fixed by both maps.
+\end{proof}
+\begin{cor}[Attainability]
+Some equilibrium satisfies $X(f,p)=x$ iff $x\in[d,b]$.
+\end{cor}
+\begin{cor}[Unique implementation]
+Every equilibrium has $f=x$ and $p=x$ iff $d=x$ and $b=x$.
+\end{cor}
+\byres{32--33}On the diagonal the minimum equals the common action.
+Both endpoints belong to the interval, so both must equal the
+implemented value. If they coincide the interval is a singleton. \qed
+
+\begin{lem}[Matched surplus]
+$\pi_s(z,z)-\pi_s(x,x)=(z-x)(2s-x-z)$.
+\end{lem}
+\begin{prop}[Common improvement]
+For $x<w\le b$, each firm's profit at $(w,w)$ strictly exceeds
+its profit at $(x,x)$, for arbitrary $d$.
+\end{prop}
+\begin{cor}[Supplier ranking]
+For $(f,p)\in\NE(d,s,u)$ with $f\ne b$, both firms strictly prefer
+$(b,b)$ to $(f,p)$.
+\end{cor}
+\begin{prop}[Split invariance]
+For any bases $d,d'$ and any $s,x$,
+$\pi_s^{d'}(x,x)=\pi_s^d(x,x)$.
+\end{prop}
+\byres{34--37}Matched profit simplifies to $2sx-x^2$ for the fab,
+and analogously for the packager. Difference of squares gives 34.
+Both second factors in 35 are at least $w-x>0$. Use 31 with $w=b$
+for 36. The base cancels at every matched profile, proving 37. \qed
+
+The split changes what a firm earns if its partner underinvests.
+At a matched profile a larger base is exactly offset by a smaller
+supplement. Thus a sponsor can change the set of equilibrium outcomes
+even when it changes neither firm's receipts on the diagonal.
+
+\section{Selection risk and a sharp budget}
+Define $\mathcal R(d,s,u)$ to mean $Y(X(f,p))=0$ for all
+$(f,p)\in\NE(d,s,u)$. Let $z_*=\cl_{d,b}(m)$. First consider
+arbitrary interval endpoints $d,b$.
+
+\begin{lem}[Feasible projection]
+For $d\le b$, $z_*\in[d,b]$.
+\end{lem}
+\begin{lem}[Distance bound]
+For $x\in[d,b]$,
+$(x-z_*)^2\le(x-m)^2-(z_*-m)^2$.
+\end{lem}
+\begin{prop}[Worst pressure]
+For $x\in[d,b]$, $Y(x)\le Y(z_*)$.
+\end{prop}
+\byres{38--40}The outer maximum ensures the lower bound, and neither
+argument exceeds $b$. The difference between the right and left sides
+in 39 is $2(x-z_*)(z_*-m)$. It vanishes at an interior projection.
+At $d$ both factors are nonnegative if $m\le d$, and at $b$ both
+are nonpositive if $m\ge b$. Thus $z_*$ minimizes squared distance,
+which maximizes the gain and hence its positive part. \qed
+
+For 41--44 return to $b=\min(s,u)$ with $0\le d\le b$.
+\begin{thm}[Worst equilibrium]
+$(z_*,z_*)\in\NE(d,s,u)$ and every equilibrium satisfies
+\[Y(X(f,p))\le Y(z_*).\]
+\end{thm}
+\begin{thm}[Robust quiet]
+For $r>0$, $\mathcal R(d,s,u)$ iff $b\le L$ or $U\le d$.
+\end{thm}
+\begin{cor}[Full exposure]
+For $r>0$, some equilibrium has $Y(X(f,p))=r^2$ iff $m\in[d,b]$.
+\end{cor}
+\byres{41--43}Combine 31--32 with 38--40. If $z_*\le L$, then
+$\min(b,m)\le L<m$, forcing $b\le L$. If $U\le z_*$, then
+$\min(b,m)\le m<U$ forces $U\le d$. Either bound makes the whole
+interval quiet by 19. Finally 23 identifies the only possible output
+at full exposure, and 32 tests its attainability. \qed
+
+\begin{thm}[Robust output target]
+For $r>0$ and $x>L$, the conjunction of $\mathcal R(d,s,u)$ and
+$X(f,p)\ge x$ at every equilibrium is equivalent to
+$\max(x,U)\le d$.
+\end{thm}
+\begin{proof}
+Test the lowest equilibrium to obtain $d\ge x$. Since $b\ge d>L$,
+only the upper branch of 42 remains. Conversely the claimed floor
+guarantees both requirements by 32 and 42.
+\end{proof}
+
+At a matched profile the two credits together cost
+$F(s,u,x)=2(s+u)x$. This transfer bill is distinct from the resource
+cost in 4. The budget problem uses the pressure function on the
+whole real line, without an upper bound $q$ on rates or output.
+
+\begin{lem}[Fiscal floor]
+If $0\le d$ and $x\in[d,b]$ then $4x^2\le F(s,u,x)$.
+\end{lem}
+\begin{proof}
+Both rates are at least $x$. Multiply their sum by $2x\ge0$.
+\end{proof}
+\begin{thm}[Minimum robust budget]\label{budget}
+Let $0<r<m$ and $x>L$. There exist $0\le d\le\min(s,u)$
+with $\mathcal R(d,s,u)$ such that every equilibrium satisfies
+\[
+ X(f,p)\ge x,\qquad F(s,u,X(f,p))\le B
+\]
+iff $4\max(x,U)^2\le B$.
+\end{thm}
+\begin{proof}
+Set $z=\max(x,U)>0$. By 44, $d\ge z$. At the lowest equilibrium
+45 gives $B\ge4d^2\ge4z^2$. Conversely set $d=s=u=z$.
+The unique output is $z$, it is quiet and the bill is $4z^2$.
+\end{proof}
+The restriction $x>L$ rules out meeting the target on the lower
+quiet branch. At $x=L$ the exclusion used in the proof fails.
+A preference for the high equilibrium among suppliers cannot substitute
+for the base credit in a guarantee against every equilibrium.
+
+\section{How much challenge should a sponsor tolerate?}
+Replace the hard output and quiet requirements with the loss
+\[
+ J(x)=(x-T)^2+kY(x).
+\]
+The sponsor trades a squared delivery miss against pressure. Transfers
+are absent from this objective. Let $\A$ be the set of $x\in\R$ such
+that $J(x)\le J(z)$ for every real $z$. Extending the domain makes
+the algebra transparent. Result 66 returns to feasible outputs.
+
+\begin{prop}[Quiet target]
+For $k\ge0$ and $Y(T)=0$, $x\in\A$ iff $x=T$.
+\end{prop}
+\begin{lem}[Outer dominance]
+For $T\in I$ and $x\notin I$, there is a $z\in I$ with $J(z)<J(x)$
+for any $k$.
+\end{lem}
+\begin{prop}[Restriction]
+For $T\in I$, $x\in\A$ iff $x\in I$ and $J(x)\le J(z)$ for every $z\in I$.
+\end{prop}
+\byres{47--49}At a quiet target loss is zero and the squared miss is
+strictly positive elsewhere. For 48 the closer endpoint on the side
+of the exterior point has zero pressure like the point itself, and
+strictly reduces the distance to $T$. Thus exterior points cannot
+minimize, and comparison with the interval suffices. \qed
+
+\subsection{The moving interior solution}
+\begin{lem}[Difference identity]
+For $x,z\in I$,
+\[
+ J(x)-J(z)=(x-z)\{(1-k)(x+z)-2(T-km)\}.
+\]
+\end{lem}
+\begin{proof}
+Insert 21, expand both squares and factor out $x-z$.
+\end{proof}
+For $k<1$ write
+$V=(T-km)/(1-k)$ and $P=\cl_{L,U}(V)$.
+\begin{lem}[Regret at low weight]
+For $k<1$ and $x\in I$, $(1-k)(x-P)^2\le J(x)-J(P)$.
+\end{lem}
+\begin{thm}[Unique low-weight policy]
+For $k<1$ and $T\in I$, $x\in\A$ iff $x=P$.
+\end{thm}
+\byres{51--52}Use 38 to place $P$ in $I$ and 39 with center $V$.
+Multiply by $1-k>0$. By $(1-k)V=T-km$ and 50 the resulting
+upper bound is $J(x)-J(P)$. Strict positivity off $P$ and 49 give
+the characterization. \qed
+
+\begin{prop}[Lower saturation]
+If $k<1$ and $r>0$, $P=L$ iff $T\le m-(1-k)r$.
+\end{prop}
+\begin{prop}[Upper saturation]
+If $k<1$ and $r>0$, $P=U$ iff $m+(1-k)r\le T$.
+\end{prop}
+\begin{cor}[Exposure window]
+For $k<1$ and $r>0$,
+\[
+ Y(P)>0\quad\Longleftrightarrow\quad
+ m-(1-k)r<T<m+(1-k)r .
+\]
+\end{cor}
+\byres{53--55}Since $L<U$, the clipped vertex equals the lower
+endpoint iff $V\le L$ and the upper endpoint iff $U\le V$.
+Clear the positive denominator. Within $I$ positive pressure excludes
+exactly the two endpoint equalities by 20. \qed
+
+\subsection{The critical weight and the jump}
+\begin{lem}[Lower comparison]
+For $x\in I$,
+$J(x)-J(L)=(x-L)\{2(m-T)+(k-1)(U-x)\}$.
+\end{lem}
+\begin{lem}[Upper comparison]
+For $x\in I$,
+$J(x)-J(U)=(U-x)\{2(T-m)+(k-1)(x-L)\}$.
+\end{lem}
+\byres{56--57}Substitute $z=L$ and $z=U$ respectively in 50,
+use $L+U=2m$, and reverse both signs for the upper comparison. \qed
+
+\begin{thm}[Lower choice]
+If $T\in I$, $T<m$ and $k\ge1$, $x\in\A$ iff $x=L$.
+\end{thm}
+\begin{thm}[Upper choice]
+If $T\in I$, $m<T$ and $k\ge1$, $x\in\A$ iff $x=U$.
+\end{thm}
+\byres{58--59}Restrict by 49. In 56 the bracket is strictly positive
+when $T<m$ and $k\ge1$, so equality requires $x=L$.
+The same argument with 57 selects $U$ when $T>m$. \qed
+
+\begin{thm}[Plateau]
+For $r\ge0$, $T=m$ and $k=1$, $x\in\A$ iff $x\in I$.
+\end{thm}
+\begin{thm}[Split optimum]
+For $r\ge0$, $T=m$ and $k>1$, $x\in\A$ iff $x=L$ or $x=U$.
+\end{thm}
+\byres{60--61}For the centered target the lower comparison reduces
+to $(k-1)(x-L)(U-x)$. It vanishes on the interval at unit weight.
+Above unit weight it vanishes at both endpoints and is strictly
+positive at each interior point. Apply 49. \qed
+
+\begin{cor}[Existence]
+For $r>0$ and $k\ge0$ there exists a global minimizer for every $m,T$.
+\end{cor}
+\begin{proof}
+Outside $I$, use 19 and 47. Inside, apply 52 for $k<1$, and 58--61
+according to the side of $m$ and whether the weight equals one.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=3.6cm,y=2.35cm,font=\small]
+\fill[teal!12] (-1,0) rectangle (0,1.75);
+\fill[ink!10] (0,0) rectangle (1,1.75);
+\fill[rust!13] (-1,0)--(0,1)--(1,0)--cycle;
+\draw[->] (-1,0)--(1.14,0) node[right] {$T$};
+\draw[->] (-1,0)--(-1,1.98) node[above] {$k$};
+\draw[teal,thick] (-1,0)--(0,1);
+\draw[ink,thick] (0,1)--(1,0);
+\draw[rust,thick] (0,1)--(0,1.75);
+\draw[dotted] (-1,1)--(0,1);
+\fill[rust] (0,1) circle (2pt);
+\node[left] at (-1,1) {$1$};
+\node[left] at (-1,0) {$0$};
+\foreach \x/\txt in {-1/L,0/m,1/U} \node[below] at (\x,0) {$\txt$};
+\node[teal] at (-.6,1.18) {$L$ only};
+\node[ink] at (.62,1.18) {$U$ only};
+\node[rust] at (0,.35) {interior $P$};
+\node[fill=white,inner sep=2pt] at (0,1.62) {$\{L,U\}$};
+\draw[<-] (.02,1)--(.24,.88) node[right,font=\footnotesize] {all of $I$};
+\end{tikzpicture}
+\caption{Optimal outputs for $T\in I$, $r>0$, $k\ge0$.
+The sloping edges select the corresponding endpoints. The vertical
+segment above the dot selects both endpoints, with no interior optimum.}
+\end{figure}
+\section{Implementation against every equilibrium}
+Call a contract \emph{valid} if $0\le d$, $d\le s$, $d\le u$ and
+$b\le q$. Only the smaller total rate must be at most $q$. Use the
+primitives in 14. An outcome is a tuple $(f,p,e,y)$ with
+$(f,p)\in\NE(d,s,u)$ and $\mathcal C(X(f,p),e,y)$. Write
+$\G(d,s,u;c)$ when the contract is valid and every outcome satisfies
+$(X(f,p)-T)^2+ky\le c$. The sponsor seeks the smallest feasible ceiling.
+This criterion allows adverse selection among pure equilibria without
+introducing a player who can choose arbitrary manufacturing actions.
+
+\begin{thm}[Outcome correspondence]
+For a valid contract the outcome condition is equivalent to
+\[
+ f=p,\qquad d\le f\le b,\qquad e=q-f,\qquad y=Y(f).
+\]
+\end{thm}
+\begin{prop}[Guarantee test]
+$\G(d,s,u;c)$ iff the contract is valid and $J(z)\le c$ for every
+$z\in[d,b]$.
+\end{prop}
+\byres{63--64}By 31 output equals the common capacity and cannot
+exceed $q$ under validity. Apply 15. Conversely any $z$ in the
+interval supports the outcome $(z,z,q-z,Y(z))$, so the universal
+test is necessary as well as sufficient. \qed
+
+\begin{thm}[Feasible ceilings]
+Some contract satisfies $\G(d,s,u;c)$ iff there is an $x\in[0,q]$
+with $J(x)\le c$.
+\end{thm}
+\begin{proof}
+A valid contract has $d\in[0,q]$, and 64 applies there. To implement
+a feasible $x$, take $d=s=u=x$. The interval consists only of $x$.
+\end{proof}
+
+\begin{lem}[Physical feasibility]
+Under regularity, $T\in[0,q]$ and $k\ge0$, each $x\in\A$ lies in $[0,q]$.
+\end{lem}
+\begin{thm}[Minimax value]
+Under the hypotheses of 66, for $x\in\A$ there exists a contract
+satisfying $\G(d,s,u;c)$ iff $J(x)\le c$.
+\end{thm}
+\byres{66--67}If the target is quiet, apply 47. Otherwise it is
+inside $I$ by 20 and all optima belong to $I$ by 49. Regularity
+puts this interval inside $[0,q]$. Thus an optimum is feasible
+in 65 and bounds every other candidate from below. Existence under
+these hypotheses is supplied by 62. \qed
+
+\begin{prop}[Optimal contracts]
+Given $x\in\A$, $\G(d,s,u;J(x))$ iff the contract is valid and
+$[d,b]\subseteq\A$.
+\end{prop}
+\begin{proof}
+By global optimality, every point of the interval costs at least
+$J(x)$. Result 64 requires the opposite inequality at each point.
+Equality means precisely that the point is itself optimal.
+\end{proof}
+
+\begin{thm}[When multiplicity is harmless]\label{latitude}
+Let $T\in I$, $x\in\A$ and $d<b$. Then $\G(d,s,u;J(x))$ iff
+the contract is valid and
+\[
+ k=1,\qquad T=m,\qquad L\le d,\qquad b\le U .
+\]
+\end{thm}
+\begin{proof}
+By 68 all points in $[d,b]$ minimize globally. By 49 they lie in $I$.
+Write $w=(d+b)/2$. Compare $w$ and $b$ separately to $d$ using 50.
+Since $d<w<b$, cancel the nonzero differences to obtain
+\[
+ (1-k)(w+d)=2(T-km),\qquad (1-k)(b+d)=2(T-km).
+\]
+Subtracting gives $(1-k)(b-w)=0$. Thus $k=1$ and the first
+equality gives $T=m$. Conversely the proposed conditions imply
+$r\ge0$ and place the entire interval on the plateau in 60.
+Apply 68.
+\end{proof}
+
+The issue at the central target is the shape of the optimal set.
+At high weight the two endpoints are equally good, but a contract
+supporting both also supports the center. At unit weight the center
+is just as good as either endpoint under the specified loss. Even
+there, attaining the best loss and guaranteeing quiet are different
+policy objectives.
+
+\section{One exact manufacturing environment}\label{sec:case}
+All case results use the same environment $(q,m,r)=(10,5,3)$.
+Treatments vary the announced contract, target and pressure weight.
+These are dimensionless examples. The figures below are exact rationals,
+with no estimated inputs.
+
+\begin{prop}[Scenario]
+The environment is regular, with $(v,a)=(84,10)$. The profiles
+$(2,8)$ and $(5,5)$ have $(X,C)=(2,68)$ and $(5,50)$.
+At readiness $8$, the incentives at outputs $2,5$ are $0,-30$.
+The reduced gains at $2,5,8$ are $0,9,0$. Targets $4,5,6$ belong
+to $I$, contracts $(2,8,9)$ and $(8,8,9)$ are valid, and the
+weights satisfy $0<1/2<1<2$.
+\end{prop}
+\begin{proof}
+Insert $q,m,r$ in the primitive formulas. The endpoints are $2,8$.
+Take minima and sums of squares for the two profiles, then use
+$g(x,8)=84-10x-8^2$ and $G(x)=9-(x-5)^2$. The remaining
+inequalities follow by direct comparison.
+\end{proof}
+
+\begin{prop}[Selection treatment]
+For $(d,s,u)=(2,8,9)$ the matched profiles and continuations in
+Table~\ref{tab:out} are outcomes. This contract fails robust quiet.
+Raising $d$ to $8$ delivers robust quiet and preserves the respective
+top profits $64,80$. The top bill is $272$.
+\end{prop}
+\begin{center}
+\begin{minipage}{.9\linewidth}
+\centering
+\refstepcounter{table}\label{tab:out}
+\textbf{Table \thetable.} Selected equilibria at base credit 2\par\smallskip
+\begin{tabular}{rrrrrr}
+\toprule
+$x$ & $e$ & $y$ & Fab profit & Package profit & Bill\\ \midrule
+2 & 8 & 0 & 28 & 32 & 68\\ % exact
+5 & 5 & 9 & 55 & 65 & 170\\ % exact
+8 & 2 & 0 & 64 & 80 & 272\\ % exact
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+\begin{proof}
+Use 63 with $[d,b]=[2,8]$. On the diagonal profits are
+$16x-x^2$ and $18x-x^2$, and the bill is $34x$. The interval
+contains the active center. At the higher base the interval is
+$\{8\}$. Apply 42 and 37.
+\end{proof}
+
+\begin{prop}[Budget treatment]
+For every $B$, a contract $0\le d\le\min(s,u)$ guaranteeing quiet,
+output at least $4$ and bill at most $B$ at every equilibrium exists
+iff $256\le B$.
+\end{prop}
+\begin{proof}
+The target exceeds $L=2$. The bound in Theorem~\ref{budget} is
+$4\max(4,8)^2=256$, attained with all rates equal to eight.
+\end{proof}
+
+\begin{prop}[Policy treatments]
+For $T=4,6$ respectively the unique choices are $3,7$ at weight
+$1/2$ and $2,8$ at weight $2$. At $T=5$ the optimal sets are
+$[2,8]$ at unit weight and $\{2,8\}$ at weight $2$. At $(T,k)=(2,2)$
+the unique choice is $2$. Table~\ref{tab:policy} reports selected
+optima and losses.
+\end{prop}
+\begin{center}
+\begin{minipage}{.9\linewidth}
+\centering
+\refstepcounter{table}\label{tab:policy}
+\textbf{Table \thetable.} Changes in target and pressure weight\par\smallskip
+\begin{tabular}{rrrrr}
+\toprule
+Target $T$ & Weight $k$ & Choice $x$ & $Y(x)$ & $J(x)$\\ \midrule
+4 & 1/2 & 3 & 5 & 7/2\\ % exact
+6 & 1/2 & 7 & 5 & 7/2\\ % exact
+4 & 2 & 2 & 0 & 4\\ % exact
+6 & 2 & 8 & 0 & 4\\ % exact
+5 & 1 & 5 & 9 & 9\\ % exact
+5 & 2 & 2 & 0 & 9\\ % exact
+5 & 2 & 8 & 0 & 9\\ % exact
+2 & 2 & 2 & 0 & 0\\ % exact
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+\begin{proof}
+At weight $1/2$ the vertex is $2T-5$, inside $I$ for these two
+targets. Apply 52 and then 58--61 for the higher weights. Result 47
+covers the quiet target. Substitute the chosen outputs in $Y,J$.
+\end{proof}
+
+\begin{prop}[Implementation treatments]
+At target $5$, contract $(2,8,9)$ guarantees ceiling $9$ at unit
+weight and fails that ceiling at weight $2$. Contract $(8,8,9)$
+meets it at weight $2$. At target $4$ and weight $1/2$ a ceiling
+$c$ can be guaranteed iff $7/2\le c$.
+\end{prop}
+\begin{proof}
+For the positive-length interval use Theorem~\ref{latitude} and
+the value of the central optimum from 73. For the singleton use
+68. In the last treatment apply 67 with the optimum $3$.
+\end{proof}
+
+\begin{thm}[Joint feasibility]
+The assertions of 70--74 hold jointly with the specified common
+environment and the indicated policy treatments.
+\end{thm}
+\begin{proof}
+Conjoin the five preceding certificates. In particular the change in
+the set of supported outcomes and the change in the ranking of those
+outcomes require no change to either crisis primitive.
+\end{proof}
+
+\section{Discussion and limitations}
+The relevant capacity in this game is the smaller of two qualified
+stages. A program counting fab starts alone can miss both the
+readiness response and the output floor. Result 42 also explains
+why checking only the two extremal equilibria can miss a failure.
+In Table~\ref{tab:out} the two endpoints are quiet while the
+intermediate outcome yields the highest possible pressure.
+
+Three modeling choices limit the interpretation. First, fixed proportions
+suppress substitution, yield variation, inventories of unfinished dies
+and delays in qualification. Second, a readiness mandate responds only
+to remaining dependence. An ally valuing the consequences of its
+own influence on challenge would face a different optimization problem.
+The concavity of reduced gain is especially sensitive to the assumed
+square in $g$. Third, the sponsor can freely split the credit and
+can even set both supplements to zero. This is the construction
+behind 65. Restricting qualification payments or combining the
+hard fiscal constraint with the soft loss would require a new
+implementation analysis. The budget and loss results answer separate
+questions.
+
+The mathematical statements concern pure supplier equilibria. The
+rational exercise demonstrates feasibility in a common environment.
+It supplies neither estimates of readiness costs nor a selection
+frequency. The distinction matters when applying a worst-case
+guarantee to a particular manufacturing program.
+
+\begin{thebibliography}{9}
+\bibitem{harris} K. Harris (2026).
+\emph{Taiwanese Silicon Shield: A Historical and Empirical Review with
+Analysis of U.S. Dependence on Taiwan Semiconductors and Probabilistic
+Risk Analysis of a U.S.-Sino Deterrence Failure}.
+Salve Regina University, Doctoral Dissertations 256.
+\href{https://digitalcommons.salve.edu/doctoral_dissertations/256/}{University record}.
+\bibitem{tsmc} Taiwan Semiconductor Manufacturing Company.
+\emph{CoWoS}. 3DFabric technology description.
+\href{https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm}{Technology overview}.
+\bibitem{vh} J. B. Van Huyck, R. C. Battalio and R. O. Beil (1990).
+Tacit coordination games, strategic uncertainty, and coordination failure.
+\emph{American Economic Review} 80(1), 234--248.
+\href{https://ideas.repec.org/a/aea/aecrev/v80y1990i1p234-48.html}{Bibliographic record}.
+\bibitem{zk} F. C. Zagare and D. M. Kilgour (2000).
+Modeling extended deterrence. In \emph{Perfect Deterrence}.
+Cambridge University Press.
+\href{https://doi.org/10.1017/CBO9780511491788.007}{Chapter DOI}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Formalization index}
+All entries have namespace \texttt{MidstreamGeopolitics}. Files are
+relative to the directory of that name. The root imports the library.
+Result numbers refer to the numbered statements, including the lemmas
+used in their proofs. The final six statements use closed propositions
+for the scenario and its treatments. The rational replay supplements
+the real-number proofs with independent numerical checks.
+\begingroup
+\small
+\begin{longtable}{@{}rll@{}}
+\toprule
+Result & Module file & Lean theorem\\\midrule
+\endfirsthead
+\toprule
+Result & Module file & Lean theorem\\\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Matching.lean & \texttt{matching\_loss}\\
+2 & Matching.lean & \texttt{fab\_gain\_iff}\\
+3 & Matching.lean & \texttt{complementary\_jump}\\
+4 & Matching.lean & \texttt{cost\_bound}\\
+5 & Matching.lean & \texttt{efficient\_pair\_iff}\\
+6 & Matching.lean & \texttt{procurement\_iff}\\
+7 & Matching.lean & \texttt{output\_band}\\
+8 & Matching.lean & \texttt{rebalance\_saving}\\
+9 & Crisis.lean & \texttt{deviation\_bound}\\
+10 & Crisis.lean & \texttt{response\_iff}\\
+11 & Crisis.lean & \texttt{crisis\_iff}\\
+12 & Crisis.lean & \texttt{primitive\_center}\\
+13 & Crisis.lean & \texttt{positive\_primitives}\\
+14 & Crisis.lean & \texttt{reduced\_gain}\\
+15 & Crisis.lean & \texttt{continuation\_iff}\\
+16 & Crisis.lean & \texttt{fixed\_effort\_decline}\\
+17 & Crisis.lean & \texttt{feedback\_increment}\\
+18 & Crisis.lean & \texttt{global\_peace\_iff}\\
+19 & Geography.lean & \texttt{quiet\_iff}\\
+20 & Geography.lean & \texttt{active\_iff}\\
+21 & Geography.lean & \texttt{inside\_formula}\\
+22 & Geography.lean & \texttt{peak\_bound}\\
+23 & Geography.lean & \texttt{unique\_peak}\\
+24 & Geography.lean & \texttt{rising}\\
+25 & Geography.lean & \texttt{falling}\\
+26 & Geography.lean & \texttt{mirror}\\
+27 & Geography.lean & \texttt{physical\_quiet\_iff}\\
+28 & Geography.lean & \texttt{paired\_reversal}\\
+29 & Contracts.lean & \texttt{contract\_regret}\\
+30 & Contracts.lean & \texttt{best\_iff}\\
+31 & Contracts.lean & \texttt{nash\_iff}\\
+32 & Contracts.lean & \texttt{attainable\_iff}\\
+33 & Contracts.lean & \texttt{unique\_contract\_iff}\\
+34 & Contracts.lean & \texttt{matched\_surplus}\\
+35 & Contracts.lean & \texttt{common\_improvement}\\
+36 & Contracts.lean & \texttt{top\_dominates}\\
+37 & Contracts.lean & \texttt{split\_invariance}\\
+38 & Selection.lean & \texttt{closest\_feasible}\\
+39 & Selection.lean & \texttt{distance\_regret}\\
+40 & Selection.lean & \texttt{worst\_pressure}\\
+41 & Selection.lean & \texttt{worst\_equilibrium}\\
+42 & Selection.lean & \texttt{robust\_iff}\\
+43 & Selection.lean & \texttt{full\_risk\_iff}\\
+44 & Selection.lean & \texttt{robust\_target\_iff}\\
+45 & Selection.lean & \texttt{fiscal\_bound}\\
+46 & Selection.lean & \texttt{robust\_budget\_iff}\\
+47 & Policy.lean & \texttt{peaceful\_target}\\
+48 & Policy.lean & \texttt{outer\_dominance}\\
+49 & Policy.lean & \texttt{restrict\_optimum}\\
+50 & Policy.lean & \texttt{loss\_difference}\\
+51 & Policy.lean & \texttt{weak\_regret}\\
+52 & Policy.lean & \texttt{weak\_optimum}\\
+53 & Policy.lean & \texttt{weak\_lower\_iff}\\
+54 & Policy.lean & \texttt{weak\_upper\_iff}\\
+55 & Policy.lean & \texttt{weak\_exposure\_iff}\\
+56 & Transition.lean & \texttt{lower\_gap}\\
+57 & Transition.lean & \texttt{upper\_gap}\\
+58 & Transition.lean & \texttt{strong\_lower}\\
+59 & Transition.lean & \texttt{strong\_upper}\\
+60 & Transition.lean & \texttt{critical\_plateau}\\
+61 & Transition.lean & \texttt{strong\_split}\\
+62 & Transition.lean & \texttt{optimal\_exists}\\
+63 & Design.lean & \texttt{outcome\_iff}\\
+64 & Design.lean & \texttt{guarantee\_iff}\\
+65 & Design.lean & \texttt{implementable\_iff}\\
+66 & Design.lean & \texttt{physical\_optimum}\\
+67 & Design.lean & \texttt{minimax\_value}\\
+68 & Design.lean & \texttt{optimal\_contract\_iff}\\
+69 & Design.lean & \texttt{latitude\_iff}\\
+70 & Witness.lean & \texttt{scenario\_witness}\\
+71 & Witness.lean & \texttt{selection\_witness}\\
+72 & Witness.lean & \texttt{budget\_witness}\\
+73 & Witness.lean & \texttt{policy\_witness}\\
+74 & Witness.lean & \texttt{design\_witness}\\
+75 & Witness.lean & \texttt{master\_feasibility}\\
+\end{longtable}\endgroup
+\end{document}

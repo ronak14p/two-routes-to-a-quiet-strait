@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript when using the model and the software when reusing the proofs or verification code."
+title: "Two Routes to a Quiet Strait: Lean proofs and exact rational verification"
+type: software
+version: "1.0.0"
+date-released: "2026-12-18"
+authors:
+  - family-names: Patel
+    given-names: Ronak
+    affiliation: Avon Labs
+license: MIT
+preferred-citation:
+  type: report
+  title: "Two Routes to a Quiet Strait: Fab Reshoring, Advanced Packaging and the Silicon Shield"
+  authors:
+    - family-names: Patel
+      given-names: Ronak
+      affiliation: Avon Labs
+  year: 2026
+  date-released: "2026-12-18"
+  version: "1.0.0"
+  license: CC-BY-4.0
